@@ -385,10 +385,14 @@ final class LyricsActivityTakeoverHook {
             int side = rowView.getHeight() > 0 ? rowView.getHeight() : dp(48);
             View button = createExtraLyricsRowButton(activity);
             buttonHost.addView(button, new ViewGroup.LayoutParams(side, side));
-            button.setTranslationX((buttonHost.getWidth() - side) / 2f);
-            button.setTranslationY(rowView.getTop() + (rowView.getHeight() - side) / 2f);
+            positionExtraLyricsButton(
+                    button,
+                    buttonHost,
+                    rowView,
+                    shareButton(activity, content, rowView),
+                    side);
             XpLog.log(NativeSpicyLyricsHook.TAG
-                    + " inserted Extra lyrics ♪ centered in footer in " + activity.getClass().getName());
+                    + " inserted Extra lyrics ♪ beside share control in " + activity.getClass().getName());
             return true;
         } catch (Throwable t) {
             XpLog.log(NativeSpicyLyricsHook.TAG + " inject extra lyrics button failed: " + t);
@@ -872,7 +876,56 @@ final class LyricsActivityTakeoverHook {
         return button;
     }
 
+    private static final int EXTRA_LYRICS_BUTTON_GAP_DP = 8;
+
+    private void positionExtraLyricsButton(
+            View button, ViewGroup buttonHost, View rowView, View shareButton, int side) {
+        int[] hostLoc = new int[2];
+        buttonHost.getLocationOnScreen(hostLoc);
+        float hostLeft = hostLoc[0];
+        float hostRight = hostLeft + buttonHost.getWidth();
+        float shareLeft = Float.NaN;
+        float shareRight = Float.NaN;
+        if (shareButton != null && shareButton.isShown() && shareButton.getWidth() > 0) {
+            int[] shareLoc = new int[2];
+            shareButton.getLocationOnScreen(shareLoc);
+            shareLeft = shareLoc[0];
+            shareRight = shareLeft + shareButton.getWidth();
+        }
+        float left = extraLyricsButtonLeft(
+                hostLeft,
+                hostRight,
+                side,
+                shareLeft,
+                shareRight,
+                dp(EXTRA_LYRICS_BUTTON_GAP_DP));
+        button.setTranslationX(left - hostLeft);
+
+        int[] rowLoc = new int[2];
+        rowView.getLocationOnScreen(rowLoc);
+        float rowCenter = rowLoc[1] + rowView.getHeight() / 2f;
+        button.setTranslationY(rowCenter - hostLoc[1] - side / 2f);
+    }
+
+    /** Chooses a free slot after the share control, before it, or at the host's end. */
+    static float extraLyricsButtonLeft(
+            float hostLeft, float hostRight, float side,
+            float shareLeft, float shareRight, float gap) {
+        float minLeft = hostLeft + gap;
+        float maxLeft = hostRight - side - gap;
+        if (maxLeft < minLeft) return hostLeft;
+        float rightSlot = hostRight - side - gap;
+        if (!Float.isNaN(shareLeft) && !Float.isNaN(shareRight)) {
+            float afterShare = shareRight + gap;
+            if (afterShare + side <= hostRight - gap) return afterShare;
+            float beforeShare = shareLeft - gap - side;
+            if (beforeShare >= minLeft) return beforeShare;
+        }
+        return Math.max(minLeft, Math.min(rightSlot, maxLeft));
+    }
+
     private int accessoryRowId;
+    private int shareButtonId;
 
     private View accessoryRow(Activity activity, View content) {
         if (accessoryRowId == 0) {
@@ -882,6 +935,20 @@ final class LyricsActivityTakeoverHook {
         }
         if (accessoryRowId != View.NO_ID) return content.findViewById(accessoryRowId);
         return SpotifyViewTree.firstNamed(content, "accessory_row");
+    }
+
+    private View shareButton(Activity activity, View content, View rowView) {
+        if (shareButtonId == 0) {
+            shareButtonId = activity.getResources().getIdentifier(
+                    "share_button", "id", activity.getPackageName());
+            if (shareButtonId == 0) shareButtonId = View.NO_ID;
+        }
+        if (shareButtonId != View.NO_ID) {
+            View scoped = rowView == null ? null : rowView.findViewById(shareButtonId);
+            if (scoped != null) return scoped;
+            return content.findViewById(shareButtonId);
+        }
+        return SpotifyViewTree.firstNamed(content, "share_button");
     }
 
     private boolean isLikelyNowPlayingScreen(Activity activity, View root) {
