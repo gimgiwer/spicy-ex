@@ -211,6 +211,10 @@ public final class Settings {
             0, -5000, 5000, 100
     );
 
+    public static final Setting<Boolean> COLOROS_LYRICS = boolSetting(false,
+            "lyrics_coloros_enabled", LYRICS, "Lyrics in the ColorOS player", false
+    );
+
     // Publishes lyric state to the owner's HyperGlow companion over its bridge service, and adds
     // the background polling demand that does so while Spotify UI is idle. Off by default, so a
     // HyperGlow install never turns the bridge on without a stored choice.

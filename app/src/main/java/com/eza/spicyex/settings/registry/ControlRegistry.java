@@ -1,6 +1,7 @@
 package com.eza.spicyex.settings.registry;
 
 import com.eza.spicyex.Settings;
+import com.eza.spicyex.lyrics.ColorOsLyrics;
 import com.eza.spicyex.settings.values.AiProviderChoice;
 import com.eza.spicyex.settings.values.AnimationStyle;
 import com.eza.spicyex.settings.values.FullscreenControlsTimeout;
@@ -392,6 +393,7 @@ public final class ControlRegistry {
         panelChoice(rows, Settings.STATUS_BAR_HIDDEN_MODE, Visibility.ALWAYS);
         panelToggle(rows, Settings.LONG_PRESS_SHARE, Visibility.ALWAYS);
         panelStepper(rows, Settings.SYNC_OFFSET_MS, Visibility.ALWAYS);
+        panelToggle(rows, Settings.COLOROS_LYRICS, context -> ColorOsLyrics.supportedDevice());
         panelToggle(rows, Settings.HYPERGLOW_ENABLED, Visibility.ALWAYS);
         // Lyrics sources. The merged source row owns the mode, the override and the order: only
         // the mode entry renders, the other two are the row's label and its stored order.

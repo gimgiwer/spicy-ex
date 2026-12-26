@@ -45,6 +45,8 @@
     <string name="lyrics_like_remove">Remove from Liked Songs</string>
     <string name="lyrics_like_unavailable">Liked Songs action unavailable</string>
     <string name="settings_label_lyric_sync_offset_ms">Sync offset</string>
+    <string name="settings_label_lyrics_coloros_enabled">Lyrics in the ColorOS player</string>
+    <string name="settings_coloros_lyrics_hint">Shares synced lines through Spotify’s media session. Requires ColorOS support for Spotify.</string>
     <string name="settings_label_lyrics_hyper_aod_lyrics_enabled">Publish lyrics to HyperGlow</string>
     <string name="settings_label_lyrics_source_selection_mode">Lyrics source selection</string>
     <string name="settings_label_lyrics_source_override">Lyrics source</string>

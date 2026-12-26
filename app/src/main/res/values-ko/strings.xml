@@ -34,6 +34,8 @@
     <string name="lyrics_like_remove">좋아요 표시한 곡에서 삭제</string>
     <string name="lyrics_like_unavailable">지금은 좋아요를 표시할 수 없습니다</string>
     <string name="settings_label_lyric_sync_offset_ms">싱크 보정</string>
+    <string name="settings_label_lyrics_coloros_enabled">ColorOS 플레이어에 가사 표시</string>
+    <string name="settings_coloros_lyrics_hint">Spotify 미디어 세션을 통해 줄별로 동기화된 가사를 공유합니다. ColorOS에서 Spotify 가사 표시를 지원해야 합니다.</string>
     <string name="settings_label_lyrics_hyper_aod_lyrics_enabled">HyperGlow로 가사 보내기</string>
     <string name="settings_label_lyrics_source_selection_mode">가사 제공처 선택 방식</string>
     <string name="settings_label_lyrics_source_override">가사 제공처</string>

@@ -20,6 +20,8 @@
     <string name="settings_label_lyric_stay_on_track_change">Оставаться на экране текста при смене песни</string>
     <string name="settings_label_lyric_auto_resume_follow">Авто-возобновление воспроизведения текста</string>
     <string name="settings_label_lyric_sync_offset_ms">Смещение синхронизации (мс)</string>
+    <string name="settings_label_lyrics_coloros_enabled">Тексты в плеере ColorOS</string>
+    <string name="settings_coloros_lyrics_hint">Передаёт строки через медиасессию Spotify. В ColorOS должен быть разрешён показ текстов для Spotify.</string>
     <string name="settings_label_lyrics_hyper_aod_lyrics_enabled">Публиковать текста в HyperGlow</string>
     <string name="settings_label_lyrics_source_selection_mode">Выбор источника текста</string>
     <string name="settings_label_lyrics_karaoke_original_lyrics">Показывать оригинальный текст для караоке-версий</string>

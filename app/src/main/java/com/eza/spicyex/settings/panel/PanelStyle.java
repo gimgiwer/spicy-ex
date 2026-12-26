@@ -74,6 +74,7 @@ public final class PanelStyle {
     static {
         ROW_LEADS.put("settings_ui_language", Kind.GLOBE);
         ROW_LEADS.put("lyric_sync_offset_ms", Kind.TIMER);
+        ROW_LEADS.put("lyrics_coloros_enabled", Kind.ROWS_2);
         ROW_LEADS.put("lyrics_live_card_weight", Kind.BOLD);
         ROW_LEADS.put("lyrics_weight", Kind.BOLD);
         ROW_LEADS.put("lyrics_live_card_text_size", Kind.A_LARGE_SMALL);

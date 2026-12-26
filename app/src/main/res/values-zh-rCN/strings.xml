@@ -11,6 +11,8 @@
     <string name="settings_label_lyric_stay_on_track_change">切歌时保持歌词界面</string>
     <string name="settings_label_lyric_auto_resume_follow">自动恢复歌词跟随</string>
     <string name="settings_label_lyric_sync_offset_ms">同步偏移</string>
+    <string name="settings_label_lyrics_coloros_enabled">在 ColorOS 播放器中显示歌词</string>
+    <string name="settings_coloros_lyrics_hint">通过 Spotify 媒体会话共享逐行同步歌词。需要 ColorOS 支持显示 Spotify 歌词。</string>
     <string name="settings_label_lyrics_hyper_aod_lyrics_enabled">将歌词发布到 HyperGlow</string>
     <string name="settings_source_none_enabled">未启用任何来源</string>
     <string name="settings_source_order_title">来源顺序</string>

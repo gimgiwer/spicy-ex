@@ -93,6 +93,10 @@ public final class SettingRowFactory {
 
     private String switchSummary(Settings.Setting<?> setting, boolean unavailable) {
         if (unavailable) return host.unavailableSummary(setting);
+        if (setting == Settings.COLOROS_LYRICS) {
+            return host.strings().get("settings_coloros_lyrics_hint",
+                    "Shares synced lines through Spotify’s media session. Requires ColorOS support for Spotify.");
+        }
         return setting == Settings.AUTO_ENABLED
                 ? host.strings().get("settings_auto_root_requirement",
                         "Requires root and LSPosed/Vector. Scope Spotify and Android Auto.")

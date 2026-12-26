@@ -34,6 +34,8 @@
     <string name="lyrics_like_remove">「お気に入りの曲」から削除</string>
     <string name="lyrics_like_unavailable">「お気に入りの曲」アクション利用不可</string>
     <string name="settings_label_lyric_sync_offset_ms">同期オフセット</string>
+    <string name="settings_label_lyrics_coloros_enabled">ColorOS プレーヤーに歌詞を表示</string>
+    <string name="settings_coloros_lyrics_hint">Spotify のメディアセッションを通じて行ごとに同期した歌詞を共有します。ColorOS が Spotify の歌詞表示に対応している必要があります。</string>
     <string name="settings_label_lyrics_hyper_aod_lyrics_enabled">HyperGlowにリリックスを公開</string>
     <string name="settings_label_lyrics_source_selection_mode">歌詞ソースの選択</string>
     <string name="settings_label_lyrics_source_override">リリックスソース</string>
