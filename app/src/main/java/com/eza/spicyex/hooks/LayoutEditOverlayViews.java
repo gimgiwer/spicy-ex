@@ -38,6 +38,9 @@ final class LayoutEditOverlayViews {
 
         MaxHeightScrollView(Activity activity) {
             super(activity);
+            // Weighted labels in the editor need the panel viewport, not a shrink-to-content
+            // measure from ScrollView. Without this, long labels wrap one character per line.
+            setFillViewport(true);
         }
 
         @Override
