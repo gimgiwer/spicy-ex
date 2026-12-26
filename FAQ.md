@@ -32,6 +32,14 @@ Yes, but Spotify login can require the downgrade → login → upgrade flow.
 
 Availability and timing depend on the track and lyric source. Try another source or adjust the sync offset in Spicy EX settings.
 
+## Can I show lyrics in the ColorOS player?
+
+On compatible ColorOS 17 devices, turn on **Behavior → Lyrics in the ColorOS player** in Spicy EX settings. Choose **Spotify** in **Lyrics Sources** if you want Spotify’s own lyrics. ColorOS follows the current track and the sync offset, including after a seek. The stock system player displays line-timed text; compatible bridges (such as ColorOS-Live-Lyrics-Bridge) can also read the optional word timing (`rawLyric`), translations (`translationLyric`), and duet/background-vocal TTML (`ttml`).
+
+This option is off by default. It shares the timed payload through Spotify’s media session. Other apps with access to the session can read it. Spicy EX uses your existing lyric source settings, skips plain text, episodes, Cast and ad sessions, and trims optional lanes (`ttml` → `translationLyric` → `rawLyric`) when needed to stay under the Binder size limit.
+
+Some firmware allows Spotify playback controls but limits lyrics to a separate list of players. On those builds, enabling the option alone cannot make ColorOS show the lyrics.
+
 ## How do I enable SpicyLyrics.org?
 
 Add [Spicy EX from the catalog](https://developers.spicylyrics.org/catalog/spicy-ex), copy its client key into Spicy EX settings, and enable the source.

@@ -9,6 +9,7 @@ Most options are available in **Spicy EX settings** inside Spotify.
 - **Android Auto:** lyrics appear in the player and dashboard; tap a displayed synced lyric on Cielo media cards to expand when the dock can show mini-player controls. Root and LSPosed are required.
 - **Appearance:** typography, layout, animation, spacing, and animated background effects.
 - **Integration:** synchronized lyrics for HyperGlow lockscreen/AOD.
+- [ColorOS 17](FAQ.md#can-i-show-lyrics-in-the-coloros-player) can follow synced lines (plus optional `rawLyric`, `translationLyric`, and `ttml` for compatible bridges) on firmware that supports Spotify lyrics.
 
 Installation and troubleshooting: [FAQ](FAQ.md).
 
