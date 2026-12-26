@@ -25,7 +25,7 @@ import com.eza.spicyex.lyrics.SyllableCanonicalizer;
  */
 public final class CanonicalSourceCodec {
     /** Bump when record shape or canonical source display semantics change. */
-    public static final int SCHEMA_VERSION = 2;
+    public static final int SCHEMA_VERSION = 3;
 
     private CanonicalSourceCodec() {
     }
@@ -184,6 +184,8 @@ public final class CanonicalSourceCodec {
             item.addProperty("sourceText", nz(segment.sourceText));
             item.addProperty("startMs", segment.startMs);
             item.addProperty("endMs", segment.endMs);
+            if (segment.providerStart) item.addProperty("providerStart", true);
+            if (segment.providerEnd) item.addProperty("providerEnd", true);
             item.addProperty("totalMs", segment.totalMs);
             if (segment.providerPartOfWord != null) {
                 item.addProperty("providerPartOfWord", segment.providerPartOfWord);
@@ -211,6 +213,8 @@ public final class CanonicalSourceCodec {
             segment.sourceText = Json.optString(item, "sourceText");
             segment.startMs = (long) Json.optDouble(item, 0, "startMs");
             segment.endMs = (long) Json.optDouble(item, 0, "endMs");
+            segment.providerStart = Json.optBoolean(item, false, "providerStart");
+            segment.providerEnd = Json.optBoolean(item, false, "providerEnd");
             segment.totalMs = (long) Json.optDouble(item, 0, "totalMs");
             segment.providerPartOfWord = item.has("providerPartOfWord")
                     ? Boolean.valueOf(Json.optBoolean(item, false, "providerPartOfWord")) : null;

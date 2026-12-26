@@ -373,6 +373,7 @@ public final class NativeLyricsSource implements LyricsRepository.NativeLyricsPr
             }
             LyricsLine line = new LyricsLine();
             line.text = words;
+            if (synced && readJsonSyllables(o, line, startMs)) doc.type = "Syllable";
             parsed.add(line);
             starts.add(startMs);
         }
@@ -608,6 +609,7 @@ public final class NativeLyricsSource implements LyricsRepository.NativeLyricsPr
         // one missing key can swallow the opening of the song.
         List<LyricsLine> parsed = new ArrayList<>();
         List<Long> starts = new ArrayList<>();
+        boolean hasSyllables = false;
         for (JsonElement el : arr) {
             if (el == null || !el.isJsonObject()) continue;
             JsonObject o = el.getAsJsonObject();
@@ -626,16 +628,26 @@ public final class NativeLyricsSource implements LyricsRepository.NativeLyricsPr
             }
             LyricsLine line = new LyricsLine();
             line.text = words;
+            if (readJsonSyllables(o, line, startMs)) hasSyllables = true;
             parsed.add(line);
             starts.add(startMs);
         }
-        assignLineTimes(parsed, starts, anyTimed(starts), doc.lines);
-        doc.type = anyTimed(starts) ? "Line" : "Static";
+        boolean synced = hasSyllables || anyTimed(starts);
+        assignLineTimes(parsed, starts, synced, doc.lines);
+        doc.type = hasSyllables ? "Syllable" : synced ? "Line" : "Static";
         if (!doc.lines.isEmpty()) {
             int firstVocal = ProviderTimingPolicy.firstNonInterludeIndex(doc.lines);
             LyricsLine anchor = firstVocal >= 0 ? doc.lines.get(firstVocal) : doc.lines.get(0);
             doc.startTimeMs = Math.max(0, anchor.startMs);
         }
+    }
+
+    private static boolean readJsonSyllables(JsonObject row, LyricsLine line, Long startMs) {
+        JsonArray syllables = Json.optArray(row, "syllables", "Syllables");
+        if (startMs == null || syllables == null || syllables.isEmpty()) return false;
+        line.startMs = startMs;
+        parseNativeSyllables(syllables.asList(), line);
+        return !line.syllables.isEmpty();
     }
 
     /** True when at least one line carries a positive, readable timestamp. */
@@ -808,6 +820,7 @@ public final class NativeLyricsSource implements LyricsRepository.NativeLyricsPr
         }
         line.oppositeAligned = readBooleanField(raw, "opposite", "right", "rtl");
         List<?> rawSyllables = readListFieldByElementHint(raw, "Syllable");
+        if (rawSyllables == null) rawSyllables = readListFieldByElementHint(raw, "SyncData");
         if (rawSyllables != null) {
             parseNativeSyllables(rawSyllables, line);
         }
@@ -821,24 +834,38 @@ public final class NativeLyricsSource implements LyricsRepository.NativeLyricsPr
     private static void parseNativeSyllables(List<?> rawSyllables, LyricsLine line) {
         if (rawSyllables == null || line == null || isBlank(line.text)) return;
         ArrayList<SyllableSegment> parsed = new ArrayList<>();
-        int charCursor = 0;
-        for (int i = 0; i < rawSyllables.size(); i++) {
-            Object rawSyllable = rawSyllables.get(i);
-            if (rawSyllable == null) continue;
-            SyllableSegment seg = parseNativeSyllable(rawSyllable);
-            if (seg == null) continue;
-            if (isBlank(seg.text)) {
-                int count = readIntField(rawSyllable, "character", "count", "length");
-                if (count <= 0) count = readSecondIntField(rawSyllable);
-                if (count > 0 && charCursor < line.text.length()) {
-                    int end = Math.min(line.text.length(), charCursor + count);
-                    seg.text = line.text.substring(charCursor, end);
-                    charCursor = end;
-                }
+        int cursor = 0;
+        long previous = -1;
+        for (Object raw : rawSyllables) {
+            if (raw == null) return;
+            // Spotify v3 SyncData swaps the count and end fields of the older Syllable message.
+            boolean v3 = raw.getClass().getName().endsWith("$SyncData");
+            Long start = syllableNumber(raw, "a", "startTimeInMs", "startTimeMs", "startTime");
+            Long end = syllableNumber(raw, v3 ? "b" : "c", "endTimeInMs", "endTimeMs", "endTime");
+            Long count = syllableNumber(raw, v3 ? "c" : "b", "characterCount", "numChars");
+            if (start == null || start < line.startMs || start < previous) return;
+            previous = start;
+            SyllableSegment seg = new SyllableSegment();
+            seg.startMs = start;
+            seg.providerStart = true;
+            if (end != null && end > start) {
+                seg.endMs = end;
+                seg.providerEnd = true;
             }
-            if (isBlank(seg.text)) continue;
+            if (count != null) {
+                if (count <= 0 || count > line.text.length() - cursor) return;
+                int next = cursor + count.intValue();
+                if (next < line.text.length() && Character.isLowSurrogate(line.text.charAt(next))) return;
+                seg.sourceText = line.text.substring(cursor, next);
+                seg.text = seg.sourceText.trim();
+                cursor = next;
+            } else if (!(raw instanceof JsonElement)) {
+                seg.text = readPreferredText(raw);
+            }
+            if (isBlank(seg.text)) return;
             parsed.add(seg);
         }
+        if (parsed.isEmpty() || (cursor > 0 && cursor != line.text.length())) return;
         for (int i = 0; i < parsed.size(); i++) {
             SyllableSegment seg = parsed.get(i);
             long nextStart = (i + 1 < parsed.size()) ? parsed.get(i + 1).startMs : 0;
@@ -852,15 +879,17 @@ public final class NativeLyricsSource implements LyricsRepository.NativeLyricsPr
         line.syllables.addAll(parsed);
     }
 
-    private static SyllableSegment parseNativeSyllable(Object raw) {
-        dbg("parseNativeSyllable", "class=" + (raw == null ? "null" : raw.getClass().getName()));
-        if (raw == null) return null;
-        SyllableSegment seg = new SyllableSegment();
-        seg.text = readPreferredText(raw);
-        seg.startMs = readLongField(raw, true, "start", "starttime", "time");
-        seg.endMs = readLongField(raw, false, "end", "endtime");
-        seg.totalMs = Math.max(0, seg.endMs - seg.startMs);
-        return seg;
+    private static Long syllableNumber(Object raw, String protoField, String... names) {
+        if (raw instanceof JsonObject) return Json.optLongOrNull((JsonObject) raw, names);
+        if (raw instanceof JsonElement) return null;
+        Object value = namedFieldValue(raw, names);
+        if (value instanceof Number) return ((Number) value).longValue();
+        if (!raw.getClass().getName().contains("$LyricsLine$")) return null;
+        try {
+            return readLongValue(raw.getClass().getDeclaredField(protoField), raw);
+        } catch (NoSuchFieldException ignored) {
+            return null;
+        }
     }
 
     private static int nativeLyricsScore(LyricsDocument doc) {
@@ -1098,30 +1127,6 @@ public final class NativeLyricsSource implements LyricsRepository.NativeLyricsPr
             }
         }
         return false;
-    }
-
-    private static int readIntField(Object value, String... hints) {
-        if (value == null) return 0;
-        for (Field field : allFields(value.getClass())) {
-            if (Modifier.isStatic(field.getModifiers())) continue;
-            String name = field.getName().toLowerCase(Locale.ROOT);
-            if (!matchesAnyHint(name, hints)) continue;
-            Long read = readLongValue(field, value);
-            if (read != null) return read.intValue();
-        }
-        return 0;
-    }
-
-    private static int readSecondIntField(Object value) {
-        if (value == null) return 0;
-        int seen = 0;
-        for (Field field : allFields(value.getClass())) {
-            if (Modifier.isStatic(field.getModifiers())) continue;
-            Long read = readLongValue(field, value);
-            if (read == null) continue;
-            if (seen++ == 1) return read.intValue();
-        }
-        return 0;
     }
 
     private static List<?> readListFieldByElementHint(Object value, String elementHint) {

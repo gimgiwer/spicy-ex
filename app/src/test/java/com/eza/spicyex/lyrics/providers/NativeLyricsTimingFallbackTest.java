@@ -1,6 +1,7 @@
 package com.eza.spicyex.lyrics.providers;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -52,6 +53,25 @@ public class NativeLyricsTimingFallbackTest {
         List<Long> values = new ArrayList<>();
         for (LyricsLine line : doc.lines) values.add(line.startMs);
         return values;
+    }
+
+    @Test public void offlineSyllablesPreserveUnicodeAndDoNotInventProviderEndTimes() throws Exception {
+        LyricsDocument doc = parseDb("[{\"words\":\"🎧 test\",\"startTimeInMs\":0,\"syllables\":["
+                + "{\"startTimeInMs\":0,\"characterCount\":3,\"endTimeInMs\":380},"
+                + "{\"startTimeInMs\":410,\"characterCount\":4}]}]", "SYLLABLE_SYNCED");
+        assertEquals("Syllable", doc.type);
+        assertEquals("🎧 test", doc.lines.get(0).text);
+        assertEquals(380, doc.lines.get(0).syllables.get(0).endMs);
+        assertTrue(doc.lines.get(0).syllables.get(1).providerStart);
+        assertFalse(doc.lines.get(0).syllables.get(1).providerEnd);
+    }
+
+    @Test public void aPartialSyllableListLeavesTheOriginalLineIntact() {
+        LyricsDocument doc = captureColorLyrics("[{\"words\":\"full text\",\"startTimeMs\":200,"
+                + "\"syllables\":[{\"startTimeMs\":200,\"numChars\":4}]}]");
+        assertEquals("Line", doc.type);
+        assertEquals("full text", doc.lines.get(0).text);
+        assertTrue(doc.lines.get(0).syllables.isEmpty());
     }
 
     private static List<String> texts(LyricsDocument doc) {

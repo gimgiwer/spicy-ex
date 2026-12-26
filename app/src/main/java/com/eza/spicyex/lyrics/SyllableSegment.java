@@ -9,6 +9,9 @@ public class SyllableSegment {
     public String romanizedText = "";
     public long startMs;
     public long endMs;
+    // The local renderer fills missing times. External players must only receive authored cues.
+    public boolean providerStart;
+    public boolean providerEnd;
     public long totalMs;
     /** Raw provider flag. Adapter evidence only; consumers use boundaryAfter. */
     public Boolean providerPartOfWord;
@@ -33,6 +36,8 @@ public class SyllableSegment {
         copy.romanizedText = LyricUtils.safe(source.romanizedText);
         copy.startMs = source.startMs;
         copy.endMs = source.endMs;
+        copy.providerStart = source.providerStart;
+        copy.providerEnd = source.providerEnd;
         copy.totalMs = source.totalMs;
         copy.providerPartOfWord = source.providerPartOfWord;
         copy.boundaryAfter = source.boundaryAfter;

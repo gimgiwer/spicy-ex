@@ -507,8 +507,12 @@ public final class LyricsParser implements LyricsRepository.Parser {
             seg.providerPartOfWord = providerPartOfWord(syllable);
             long fallbackStart = lineStartMs + fallbackStep * i;
             long fallbackEnd = i == syllables.size() - 1 ? lineEndMs : fallbackStart + fallbackStep;
-            seg.startMs = secondsToMs(Json.optDouble(syllable, fallbackStart / 1000d, "StartTime", "startTime"));
-            seg.endMs = secondsToMs(Json.optDouble(syllable, fallbackEnd / 1000d, "EndTime", "endTime"));
+            double start = Json.optDouble(syllable, Double.NaN, "StartTime", "startTime");
+            double end = Json.optDouble(syllable, Double.NaN, "EndTime", "endTime");
+            seg.providerStart = Double.isFinite(start) && start >= 0;
+            seg.startMs = seg.providerStart ? secondsToMs(start) : Math.max(0, fallbackStart);
+            seg.endMs = Double.isFinite(end) ? secondsToMs(end) : Math.max(0, fallbackEnd);
+            seg.providerEnd = seg.providerStart && Double.isFinite(end) && seg.endMs > seg.startMs;
             if (seg.endMs <= seg.startMs) seg.endMs = Math.min(lineEndMs, seg.startMs + fallbackStep);
             if (seg.endMs <= seg.startMs) seg.endMs = seg.startMs + 1;
             seg.totalMs = Math.max(0, seg.endMs - seg.startMs);
@@ -2231,8 +2235,10 @@ public final class LyricsParser implements LyricsRepository.Parser {
             seg.providerPartOfWord = syllable.partOfWord;
             long fallbackStart = lineStartMs + fallbackStep * i;
             long fallbackEnd = i == count - 1 ? lineEndMs : fallbackStart + fallbackStep;
-            seg.startMs = syllable.hasStart ? secondsToMs(syllable.startTime) : Math.max(0, fallbackStart);
+            seg.providerStart = syllable.hasStart && Double.isFinite(syllable.startTime) && syllable.startTime >= 0;
+            seg.startMs = seg.providerStart ? secondsToMs(syllable.startTime) : Math.max(0, fallbackStart);
             seg.endMs = syllable.hasEnd ? secondsToMs(syllable.endTime) : Math.max(0, fallbackEnd);
+            seg.providerEnd = seg.providerStart && syllable.hasEnd && Double.isFinite(syllable.endTime) && seg.endMs > seg.startMs;
             if (seg.endMs <= seg.startMs) seg.endMs = Math.min(lineEndMs, seg.startMs + fallbackStep);
             if (seg.endMs <= seg.startMs) seg.endMs = seg.startMs + 1;
             seg.totalMs = Math.max(0, seg.endMs - seg.startMs);

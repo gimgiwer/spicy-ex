@@ -20,6 +20,17 @@ public class NativeLyricsProtobufTest {
         private final String words_ = "A complete line";
         private final long startTimeMs_ = 1000;
         private final long endTimeMs_ = 4000;
+        private List<?> syllables_ = List.of();
+
+        static final class SyncData {
+            final long a, b, c;
+            SyncData(long start, long end, long count) { a = start; b = end; c = count; }
+        }
+
+        static final class Syllable {
+            final long a, b, c;
+            Syllable(long start, long count, long end) { a = start; b = count; c = end; }
+        }
     }
     static final class LyricsResponse {
         private final List<LyricsLine> lines_ = Arrays.asList(new LyricsLine());
@@ -67,5 +78,25 @@ public class NativeLyricsProtobufTest {
 
     @Test public void readsNestedV3Language() {
         assertEquals("ja", capture(new LyricsV3Response(), "LyricsWrapperResponse").language);
+    }
+
+    @Test public void v3UsesTheThirdFieldForCharacterCount() {
+        LyricsV3Response message = new LyricsV3Response();
+        message.lines_.get(0).syllables_ = List.of(new LyricsLine.SyncData(1000, 1300, 2),
+                new LyricsLine.SyncData(1420, 2250, 9), new LyricsLine.SyncData(2300, 3100, 4));
+        LyricsDocument doc = capture(message, "LyricsWrapperResponse");
+        assertEquals("Syllable", doc.type);
+        assertEquals("A complete line", doc.lines.get(0).text);
+        assertEquals("complete", doc.lines.get(0).syllables.get(1).text);
+        assertEquals(2250, doc.lines.get(0).syllables.get(1).endMs);
+    }
+
+    @Test public void legacyUsesTheSecondFieldForCharacterCount() {
+        LyricsResponse message = new LyricsResponse();
+        message.lines_.get(0).syllables_ = List.of(new LyricsLine.Syllable(1000, 11, 2250),
+                new LyricsLine.Syllable(2300, 4, 3100));
+        LyricsDocument doc = capture(message, "LyricsResponse");
+        assertEquals("line", doc.lines.get(0).syllables.get(1).text);
+        assertEquals(2300, doc.lines.get(0).syllables.get(1).startMs);
     }
 }

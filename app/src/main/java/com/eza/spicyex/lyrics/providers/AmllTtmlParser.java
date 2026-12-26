@@ -200,8 +200,12 @@ public final class AmllTtmlParser {
                     seg.spanId = String.valueOf(segments.size());
                     seg.text = cleanedRaw.trim();
                     seg.sourceText = cleanedRaw;
-                    seg.startMs = parseTime(span.getAttribute("begin"), startMs);
-                    seg.endMs = parseTime(span.getAttribute("end"), endMs);
+                    seg.startMs = parseTime(span.getAttribute("begin"), -1);
+                    seg.providerStart = seg.startMs >= 0;
+                    if (!seg.providerStart) seg.startMs = startMs;
+                    seg.endMs = parseTime(span.getAttribute("end"), -1);
+                    seg.providerEnd = seg.providerStart && seg.endMs > seg.startMs;
+                    if (seg.endMs < 0) seg.endMs = endMs;
                     if (seg.endMs <= seg.startMs) seg.endMs = seg.startMs + 1;
                     seg.totalMs = Math.max(0, seg.endMs - seg.startMs);
                     text.append(word);
